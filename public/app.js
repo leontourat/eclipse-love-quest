@@ -50,3 +50,56 @@ const observer=new MutationObserver(()=>{document.querySelectorAll('[id^="alpha"
 
 function pickPiece(btn,id){btn.disabled=true;const el=document.getElementById('picked'+id);el.textContent+=(el.textContent?' ':'')+btn.dataset.piece;document.getElementById('ans'+id).elements.answer.value=el.textContent.replace(/ /g,'');}
 function resetPieces(id){const el=document.getElementById('picked'+id);el.textContent='';el.parentElement.querySelectorAll('[data-piece]').forEach(b=>b.disabled=false);document.getElementById('ans'+id).elements.answer.value='';}
+
+(() => {
+  'use strict';
+  const previousMechanism = mechanism;
+  mechanism = function(r) {
+    if (r.kind !== 'lock') return previousMechanism(r);
+    const id = Number(r.id);
+    return `<div class="safe-tool" data-safe="${id}">
+      <div class="safe-heading">Coffre à combinaison</div>
+      <p class="muted">Retrouve les quatre chiffres grâce aux indices, puis règle les roues.</p>
+      <div class="safe-body" role="group" aria-label="Combinaison du coffre">
+        ${[0,1,2,3].map(i=>`<div class="safe-column"><button type="button" class="safe-arrow" data-step="1" aria-label="Augmenter le chiffre ${i+1}">▲</button><span class="safe-digit" aria-live="polite">0</span><button type="button" class="safe-arrow" data-step="-1" aria-label="Diminuer le chiffre ${i+1}">▼</button></div>`).join('')}
+      </div>
+      <button type="button" class="safe-open">Déverrouiller le coffre</button>
+      <p class="safe-feedback" aria-live="polite"></p>
+    </div>`;
+  };
+  const style = document.createElement('style');
+  style.textContent = `
+    .safe-tool{margin:16px 0;padding:18px;border:1px solid #a87d52;border-radius:16px;background:linear-gradient(145deg,#292027,#171419);color:#f5e5d1}
+    .safe-heading{font-size:1.15rem;font-weight:700;color:#e8bc83}
+    .safe-body{display:flex;justify-content:center;gap:8px;padding:12px 8px;margin:12px auto;max-width:330px;background:#100e12;border:2px solid #765739;border-radius:14px;box-shadow:inset 0 2px 10px #0008}
+    .safe-column{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0}
+    .safe-arrow{width:100%;padding:5px!important;min-height:28px;border:1px solid #71563c!important;background:#30261f!important;color:#e8bc83!important;cursor:pointer}
+    .safe-digit{display:grid;place-items:center;width:100%;min-height:58px;font:700 2rem/1 monospace;color:#ffe1a6;background:linear-gradient(#3d3024,#18130e 48%,#34291f);border:1px solid #a47d4d;border-radius:7px;box-shadow:inset 0 3px 8px #0008}
+    .safe-open{width:100%;margin-top:5px}.safe-feedback{margin:8px 0 0;min-height:1.2em;color:#e8bc83}
+  `;
+  document.head.append(style);
+  function sync(tool){
+    const form=document.getElementById('ans'+tool.dataset.safe);
+    if(form) form.elements.answer.value=[...tool.querySelectorAll('.safe-digit')].map(x=>x.textContent).join('');
+    return form;
+  }
+  document.addEventListener('click', e=>{
+    const button=e.target.closest('.safe-arrow,.safe-open');
+    if(!button)return;
+    const tool=button.closest('.safe-tool');
+    if(!tool)return;
+    const feedback=tool.querySelector('.safe-feedback');
+    if(button.classList.contains('safe-arrow')){
+      const digit=button.parentElement.querySelector('.safe-digit');
+      digit.textContent=(Number(digit.textContent)+Number(button.dataset.step)+10)%10;
+      feedback.textContent='';
+      sync(tool);
+    }else{
+      const form=sync(tool);
+      if(form){
+        const submit=form.querySelector('button[type=submit]');
+        if(submit&&!submit.disabled) form.requestSubmit(submit);
+      }
+    }
+  });
+})();
