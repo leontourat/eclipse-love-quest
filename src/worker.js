@@ -33,18 +33,17 @@ export default {async fetch(r,e){try{
    if(b.id)await q(e,'UPDATE riddles SET title=?,question=?,answer=?,hint=?,kind=?,position=?,points=? WHERE id=?',title,question,answer,hint,kind,pos,points,b.id).run();
    else await q(e,'INSERT INTO riddles(title,question,answer,hint,kind,position,points) VALUES(?,?,?,?,?,?,?)',title,question,answer,hint,kind,pos,points).run();return json({ok:true});
   }
-  if((p==='/api/admin/delete'||p==='/api/admin/delete-team')&&m==='POST'){
-   const b=await body(); const team=p.endsWith('delete-team');
-   if(team?typeof b.id!=='string':!Number.isInteger(Number(b.id))||Number(b.id)<1)return fail();
-   const target=await q(e,team?'SELECT id FROM teams WHERE id=?':'SELECT id FROM riddles WHERE id=?',b.id).first();if(!target)return fail(404);
-   const col=team?'team_id':'riddle_id';
-   const photos=await q(e,`SELECT object_key FROM photos WHERE ${col}=?`,b.id).all();
-   const stm=[q(e,`DELETE FROM progress WHERE ${col}=?`,b.id),q(e,`DELETE FROM photos WHERE ${col}=?`,b.id)];
-   if(team)stm.push(q(e,'DELETE FROM members WHERE team_id=?',b.id));
-   stm.push(q(e,team?'DELETE FROM teams WHERE id=?':'DELETE FROM riddles WHERE id=?',b.id));
-   await e.DB.batch(stm);
-   let cleanupFailed=false;for(const ph of photos.results){try{await e.PHOTOS.delete(ph.object_key)}catch{cleanupFailed=true}}
-   return json({ok:true,cleanupFailed});
+  if(p==='/api/admin/delete'&&m==='POST'){
+   const b=await body(); if(!Number.isInteger(Number(b.id))||Number(b.id)<1)return fail();
+   const photos=await q(e,'SELECT object_key FROM photos WHERE riddle_id=?',b.id).all();
+   await e.DB.batch([q(e,'DELETE FROM progress WHERE riddle_id=?',b.id),q(e,'DELETE FROM photos WHERE riddle_id=?',b.id),q(e,'DELETE FROM riddles WHERE id=?',b.id)]);
+   for(const ph of photos.results)await e.PHOTOS.delete(ph.object_key);return json({ok:true});
+  }
+  if(p==='/api/admin/team-delete'&&m==='POST'){
+   const b=await body(), tid=clean(b.id,100);if(!tid)return fail();
+   const photos=await q(e,'SELECT object_key FROM photos WHERE team_id=?',tid).all();
+   await e.DB.batch([q(e,'DELETE FROM progress WHERE team_id=?',tid),q(e,'DELETE FROM photos WHERE team_id=?',tid),q(e,'DELETE FROM members WHERE team_id=?',tid),q(e,'DELETE FROM teams WHERE id=?',tid)]);
+   for(const ph of photos.results)await e.PHOTOS.delete(ph.object_key);return json({ok:true});
   }
   if(p==='/api/admin/active'&&m==='POST'){const b=await body();await q(e,"UPDATE settings SET value=? WHERE key='active'",b.active?'1':'0').run();return json({ok:true});}
   if(p==='/api/admin/review'&&m==='POST'){

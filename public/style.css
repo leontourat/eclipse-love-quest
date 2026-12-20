@@ -3,3 +3,10 @@
 @media print{body{background:white;color:#222}header,button,#notice{display:none!important}main{padding:0}.portfolio{border:0;box-shadow:none;background:white;color:#222}.portfolio section{break-inside:avoid}.portfolio img{max-height:65vh}.eyebrow{color:#7b304b}}
 
 .tool{background:#211b28;border:1px solid #735668;border-radius:12px;padding:14px;margin:12px 0;color:#f5e4d3}.alphabet{font-family:monospace;letter-spacing:.13em;overflow-wrap:anywhere;color:#f2c689}.symbols{font-size:1.15rem}.digits{display:flex;gap:8px}.digits select{width:60px}.tool input[type=range]{width:100%} [hidden]{display:none!important}
+/* Éclipse — carnet de voyage */
+body{background:radial-gradient(ellipse at 50% 0%,#57273e 0%,transparent 42%),#130d15;background-attachment:fixed}
+header{position:sticky;top:0;z-index:4;backdrop-filter:blur(16px);background:#190f18ed}
+.hero{position:relative;overflow:hidden;border:1px solid #795361;border-radius:26px;margin:12px 0 30px;background:radial-gradient(ellipse at 50% 30%,#653149 0%,#291923 55%,#1b121b 100%);box-shadow:0 20px 70px #0005;padding:65px 16px}
+.hero:before{content:'✧';position:absolute;top:16%;left:13%;font-size:28px;color:#d9aa75}.hero:after{content:'✦';position:absolute;right:13%;bottom:22%;color:#d9aa75}
+.moon{filter:drop-shadow(0 0 18px #e4bb8377)}.panel{background:linear-gradient(145deg,#34212e,#21151f);border-color:#694758;box-shadow:0 8px 26px #0003}.panel:hover{border-color:#a4777c}button{transition:filter .15s,transform .15s}button:active{transform:translateY(1px)}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}#steps .panel{margin:0}.locked{background:#201820}.tool{border-color:#92677a;background:#201621}.tag{background:#3a2533}#rlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}#rlist .panel{margin:0}
