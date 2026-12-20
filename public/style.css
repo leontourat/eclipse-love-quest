@@ -10,3 +10,31 @@ header{position:sticky;top:0;z-index:4;backdrop-filter:blur(16px);background:#19
 .hero:before{content:'✧';position:absolute;top:16%;left:13%;font-size:28px;color:#d9aa75}.hero:after{content:'✦';position:absolute;right:13%;bottom:22%;color:#d9aa75}
 .moon{filter:drop-shadow(0 0 18px #e4bb8377)}.panel{background:linear-gradient(145deg,#34212e,#21151f);border-color:#694758;box-shadow:0 8px 26px #0003}.panel:hover{border-color:#a4777c}button{transition:filter .15s,transform .15s}button:active{transform:translateY(1px)}
 #steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}#steps .panel{margin:0}.locked{background:#201820}.tool{border-color:#92677a;background:#201621}.tag{background:#3a2533}#rlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}#rlist .panel{margin:0}
+
+
+/* Éclipse V3 — carnet de voyage */
+:root{--bg:#100d13;--panel:#211820;--gold:#e4bb83;--rose:#e6b5c3;--muted:#c5aeb8;--line:#634451}
+body{background:radial-gradient(ellipse at 50% 0%,#482437 0%,transparent 42%),#100d13;background-attachment:fixed}
+header{background:#160f17f2;border-bottom:1px solid #765666}
+main{max-width:1180px}
+.hero{background:radial-gradient(ellipse at 50% 18%,#653149 0%,#291923 55%,#1b121b 100%);padding:clamp(38px,7vw,80px) 16px}
+.hero h1{letter-spacing:.04em;margin-bottom:6px}
+.hero h2{color:#f3d9d4;font-weight:400}
+.panel{background:linear-gradient(145deg,#30202b,#1d151e);border-color:#694758}
+#steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+#steps .panel{min-width:0;overflow-wrap:anywhere}
+#steps .locked{opacity:.65;border-style:dashed}
+#steps .panel:has(form[id^="ans"]){border-color:#b78a5c}
+#steps .panel:has(form[id^="snap"]){border-color:#7d6650}
+.tool{overflow-wrap:anywhere}
+.tool input,.tool select{max-width:100%}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f3cb92;outline-offset:3px}
+summary{cursor:pointer;color:var(--gold)}
+.e2-key button{min-height:40px}
+#albumPhotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+#albumPhotos section{padding:14px;border:1px solid #d5b9b3;border-radius:12px;break-inside:avoid}
+#albumPhotos img{width:100%;height:auto;object-fit:contain}
+.portfolio .eyebrow{color:#7b304b}
+#notice{box-shadow:0 8px 24px #0006;z-index:10}
+@media(max-width:600px){#steps{grid-template-columns:1fr}.actions button{flex:1 1 auto}.hero:before,.hero:after{display:none}.brand{letter-spacing:2px}h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
