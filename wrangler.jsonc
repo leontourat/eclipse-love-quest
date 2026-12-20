@@ -3,6 +3,6 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "eclipse-db", "database_id": "REMPLACER_PAR_ID_D1" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "eclipse-db", "database_id": "37d617c7-67f5-4d42-9d72-74c2c08e3a18" }],
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "eclipse-photos" }]
 }
