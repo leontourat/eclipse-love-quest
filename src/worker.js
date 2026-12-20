@@ -28,8 +28,8 @@ export default {async fetch(r,e){try{
    const [teams,riddles,photos,settings]=await Promise.all(['SELECT t.*, (SELECT group_concat(name, \' / \') FROM members WHERE team_id=t.id) members,(SELECT count(*) FROM progress WHERE team_id=t.id) completed FROM teams t','SELECT * FROM riddles ORDER BY position,id','SELECT p.*,t.name team FROM photos p JOIN teams t ON t.id=p.team_id ORDER BY p.created_at DESC','SELECT * FROM settings'].map(s=>e.DB.prepare(s).all()));return json({teams:teams.results,riddles:riddles.results,photos:photos.results,settings:settings.results});
   }
   if(p==='/api/admin/riddle'&&m==='POST'){
-   const b=await body(), title=clean(b.title), question=clean(b.question,2000), answer=clean(b.answer,300), hint=clean(b.hint,1000), kind=b.kind==='photo'?'photo':'text', pos=Number(b.position), points=Number(b.points);
-   if(!title||!question||(kind==='text'&&!answer)||!Number.isInteger(pos)||pos<1||!Number.isInteger(points)||points<0||points>1000)return fail();
+   const b=await body(), title=clean(b.title), question=clean(b.question,2000), answer=clean(b.answer,300), hint=clean(b.hint,1000), kind=['photo','wheel','symbols','morse','mirror','puzzle','lock','hidden'].includes(b.kind)?b.kind:'text', pos=Number(b.position), points=Number(b.points);
+   if(!title||!question||(kind!=='photo'&&!answer)||!Number.isInteger(pos)||pos<1||!Number.isInteger(points)||points<0||points>1000)return fail();
    if(b.id)await q(e,'UPDATE riddles SET title=?,question=?,answer=?,hint=?,kind=?,position=?,points=? WHERE id=?',title,question,answer,hint,kind,pos,points,b.id).run();
    else await q(e,'INSERT INTO riddles(title,question,answer,hint,kind,position,points) VALUES(?,?,?,?,?,?,?)',title,question,answer,hint,kind,pos,points).run();return json({ok:true});
   }
@@ -59,7 +59,7 @@ export default {async fetch(r,e){try{
  if((p==='/api/answer'||p==='/api/upload')&&m==='POST'){
   const rid=Number(u.searchParams.get('id'));const rr=await q(e,'SELECT * FROM riddles WHERE id=?',rid).first();if(!rr)return fail(404);
   const prior=await q(e,'SELECT count(*) n FROM riddles r WHERE (r.position<? OR (r.position=? AND r.id<?)) AND NOT EXISTS(SELECT 1 FROM progress p WHERE p.team_id=? AND p.riddle_id=r.id)',rr.position,rr.position,rid,tid).first();if(prior.n)return fail(403);
-  if(p==='/api/answer'&&rr.kind==='text'){const b=await body();if(!norm(b.answer)||norm(b.answer)!==norm(rr.answer))return json({correct:false});await q(e,'INSERT OR IGNORE INTO progress VALUES(?,?)',tid,rid).run();return json({correct:true});}
+  if(p==='/api/answer'&&rr.kind!=='photo'){const b=await body();if(!norm(b.answer)||(rr.kind==='puzzle'?norm(b.answer).replace(/\s/g,'')!==norm(rr.answer).replace(/\s/g,''):norm(b.answer)!==norm(rr.answer)))return json({correct:false});await q(e,'INSERT OR IGNORE INTO progress VALUES(?,?)',tid,rid).run();return json({correct:true});}
   if(p==='/api/upload'&&rr.kind==='photo'){
    const ct=(r.headers.get('Content-Type')||'').split(';')[0];if(!['image/jpeg','image/png','image/webp'].includes(ct))return fail();
    if(Number(r.headers.get('Content-Length')||0)>8000000)return fail(413);const buf=await r.arrayBuffer();if(buf.byteLength>8000000||buf.byteLength<12)return fail(413);
