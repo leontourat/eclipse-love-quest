@@ -1,0 +1,24 @@
+/* Éclipse V2 — charger après app.js. */
+(() => {
+'use strict';
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const glyphs=['☀','☾','♡','★','♜','✦','♧','☂','♢','♤','♠','♣','☯','☮','☽','✿','❀','✧','☼','☄','♞','♝','♛','♚','♟','♖'];
+const normText=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const symbolKey=pos=>Object.fromEntries([...letters].map((c,i)=>[c,glyphs[(i+Number(pos))%26]]));
+const oldMechanism=mechanism;
+mechanism=function(r){
+ if(r.kind==='symbols'){
+  const key=symbolKey(r.position);
+  return `<div class="tool e2"><b>Alphabet secret · clé ${Number(r.position)}</b><p>Utilise la légende pour déchiffrer le message. Clique sur les symboles pour composer ta réponse.</p><div class="e2-key">${Object.entries(key).map(([l,s])=>`<button type="button" class="ghost e2-symbol" data-rid="${r.id}" data-letter="${l}">${s} = ${l}</button>`).join('')}</div><button type="button" class="ghost e2-clear" data-rid="${r.id}">Effacer la réponse</button></div>`;
+ }
+ if(r.kind==='wheel')return `<div class="tool e2"><b>Roue de César</b><p>Déplace le décalage jusqu’à lire le message de l’énigme.</p><label>Message codé à décoder</label><input id="e2cipher${r.id}" placeholder="Recopie le message codé"><label>Décalage : <span id="e2shift${r.id}">3</span></label><input class="e2-wheel" data-rid="${r.id}" type="range" min="0" max="25" value="3"><div class="e2-alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div><div class="e2-alphabet" id="e2alpha${r.id}"></div><p id="e2out${r.id}" class="code" aria-live="polite">—</p><button type="button" class="ghost e2-use" data-rid="${r.id}">Reporter la réponse</button></div>`;
+ if(r.kind==='morse')return `<div class="tool e2"><b>Décodeur Morse</b><details><summary>Afficher la table Morse</summary><p class="alphabet">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((l,i)=>l+' '+['.-','-...','-.-.','-..','.','..-.','--.','....','..','.---','-.-','.-..','--','-.','---','.--.','--.-','.-.','...','-','..-','...-','.--','-..-','-.--','--..'][i]).join(' · ')}</p></details><p>Les espaces séparent les lettres ; / sépare les mots.</p></div>`;
+ return oldMechanism(r);
+};
+function decode(rid){const n=Number(document.getElementById('e2shift'+rid)?.textContent||3), input=document.getElementById('e2cipher'+rid);if(!input)return;const out=normText(input.value).replace(/[A-Z]/g,c=>letters[(letters.indexOf(c)-n+26)%26]);document.getElementById('e2out'+rid).textContent=out||'—';document.getElementById('e2alpha'+rid).textContent=letters.slice(n)+letters.slice(0,n);}
+document.addEventListener('input',e=>{if(e.target.id?.startsWith('e2cipher'))decode(e.target.id.slice(8));if(e.target.matches('.e2-wheel')){document.getElementById('e2shift'+e.target.dataset.rid).textContent=e.target.value;decode(e.target.dataset.rid)}});
+document.addEventListener('click',e=>{const b=e.target.closest('.e2-symbol,.e2-clear,.e2-use');if(!b)return;const rid=b.dataset.rid, f=document.getElementById('ans'+rid);if(!f)return;const input=f.elements.answer;if(b.matches('.e2-symbol'))input.value+=b.dataset.letter;else if(b.matches('.e2-clear'))input.value='';else{decode(rid);const s=document.getElementById('e2out'+rid).textContent;if(s!=='—')input.value=s;} });
+const oldAdmin=adminPage;
+adminPage=async function(){await oldAdmin();const editor=document.getElementById('editor');if(!editor)return;const box=document.createElement('section');box.className='panel';box.innerHTML='<h3>Pack Éclipse : du sud au nord</h3><p>Importer les 20 énigmes depuis le fichier JSON fourni. Disponible uniquement si la liste est vide.</p><input type="file" accept=".json,application/json" id="e2pack"><button type="button" id="e2import">Importer les 20 énigmes</button>';editor.parentElement.after(box);document.getElementById('e2import').onclick=async()=>{try{if(ad.riddles.length)throw Error('La liste contient déjà des énigmes. Aucun remplacement automatique.');const file=document.getElementById('e2pack').files[0];if(!file)throw Error('Choisis le fichier JSON du pack.');const pack=JSON.parse(await file.text());if(!Array.isArray(pack)||pack.length!==20||pack.some(x=>!x.title||!x.question||!x.answer))throw Error('Pack invalide.');if(!confirm('Importer les 20 énigmes ?'))return;for(const r of pack)await post('admin/riddle',r,admin);notice('20 énigmes importées.');await adminPage();}catch(err){notice(err.message+' Si import interrompu, vérifie la liste avant de recommencer.');}};};
+const style=document.createElement('style');style.textContent='.e2-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px;margin:12px 0}.e2-key button{padding:7px!important;font-size:1rem}.e2-alphabet{font:600 .85rem monospace;letter-spacing:.08em;overflow-wrap:anywhere;color:#e8bc83;margin:8px 0}.e2{border:1px solid #8a6947;border-radius:14px}.e2 input[type=range]{width:100%}';document.head.append(style);
+})();
